@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Ads Performance Rapport - NEH Biler</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #1e293b; }
+        
+        .metric-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            border: 1px solid #e2e8f0;
+            background: white;
+        }
+        .metric-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 20px -5px rgba(0, 0, 0, 0.05);
+            border-color: #4285F4; /* Google Blue */
+        }
+        
+        .tab-button { border-bottom: 3px solid transparent; transition: all 0.3s ease; position: relative; }
+        .tab-active {
+            border-bottom: 3px solid #4285F4;
+            color: #4285F4;
+            background-color: #eff6ff;
+            font-weight: 800 !important;
+        }
+        .tab-active::after {
+            content: '';
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 6px;
+            height: 6px;
+            background-color: #4285F4;
+            border-radius: 50%;
+        }
+        
+        .modal-overlay { transition: opacity 0.2s ease; }
+        .modal-content { transition: transform 0.2s ease; }
+        .hidden-modal { opacity: 0; pointer-events: none; }
+        .hidden-modal .modal-content { transform: scale(0.98); }
+
+        .change-badge {
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-12 text-slate-800">
+
+    <div class="max-w-5xl mx-auto">
+        
+        <header class="mb-10 flex flex-col md:flex-row justify-between items-end gap-6">
+            <div>
+                <h1 class="text-3xl font-black text-gray-900 tracking-tight">Annonce Performance</h1>
+                <p id="header-period" class="text-[#4285F4] font-bold text-sm tracking-wide bg-blue-50 px-3 py-1 rounded-lg inline-block mt-2"></p>
+            </div>
+            <div class="flex flex-col items-end gap-2">
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mr-2">Vælg periode</span>
+                <nav class="flex bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                    <button onclick="switchMonth('marts')" id="tab-marts" class="tab-button px-6 py-3 font-bold text-slate-400 hover:text-slate-600 transition-all">
+                        MARTS
+                    </button>
+                    <button onclick="switchMonth('februar')" id="tab-februar" class="tab-button px-6 py-3 font-bold text-slate-400 hover:text-slate-600 transition-all border-l border-slate-100">
+                        FEBRUAR
+                    </button>
+                    <button onclick="switchMonth('januar')" id="tab-januar" class="tab-button px-6 py-3 font-bold text-slate-400 hover:text-slate-600 transition-all border-l border-slate-100">
+                        JANUAR
+                    </button>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Google Ads Section -->
+        <div class="mb-12">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 bg-[#4285F4] rounded-lg flex items-center justify-center text-white text-xl">
+                    <i class="fab fa-google"></i>
+                </div>
+                <h2 class="text-lg font-bold text-slate-800 uppercase tracking-widest">Google Ads Performance</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div onclick="openModal('google_cost')" class="metric-card p-6 rounded-2xl group border-l-4 border-l-[#4285F4]">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Omkostninger</p>
+                    <div class="flex flex-col gap-1">
+                        <h3 class="text-2xl font-black text-slate-800" id="google-cost">-</h3>
+                        <span id="change-google-cost" class="change-badge w-fit mt-1"></span>
+                    </div>
+                </div>
+                
+                <div onclick="openModal('google_clicks')" class="metric-card p-6 rounded-2xl group">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Klik</p>
+                    <div class="flex flex-col gap-1">
+                        <h3 class="text-2xl font-black text-slate-800" id="google-clicks">-</h3>
+                        <span id="change-google-clicks" class="change-badge w-fit mt-1"></span>
+                    </div>
+                </div>
+                
+                <div onclick="openModal('google_impressions')" class="metric-card p-6 rounded-2xl group">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Eksponeringer</p>
+                    <div class="flex flex-col gap-1">
+                        <h3 class="text-2xl font-black text-slate-800" id="google-impressions">-</h3>
+                        <span id="change-google-impressions" class="change-badge w-fit mt-1"></span>
+                    </div>
+                </div>
+                
+                <div onclick="openModal('google_ctr')" class="metric-card p-6 rounded-2xl group">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Klikrate (CTR)</p>
+                    <div class="flex flex-col gap-1">
+                        <h3 class="text-2xl font-black text-slate-800" id="google-ctr">-</h3>
+                        <span id="change-google-ctr" class="change-badge w-fit mt-1"></span>
+                    </div>
+                </div>
+                
+                <div onclick="openModal('google_cpc')" class="metric-card p-6 rounded-2xl group">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Gns. CPC</p>
+                    <div class="flex flex-col gap-1">
+                        <h3 class="text-2xl font-black text-slate-800" id="google-cpc">-</h3>
+                        <span id="change-google-cpc" class="change-badge w-fit mt-1"></span>
+                    </div>
+                </div>
+
+                <div onclick="openModal('google_conversions')" class="metric-card p-6 rounded-2xl group border-l-4 border-l-emerald-500">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Konverteringer</p>
+                    <div class="flex flex-col gap-1">
+                        <h3 class="text-2xl font-black text-slate-800" id="google-conversions">-</h3>
+                        <span id="change-google-conversions" class="change-badge w-fit mt-1"></span>
+                    </div>
+                </div>
+
+                <div onclick="openModal('google_costperconv')" class="metric-card p-6 rounded-2xl group">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Pris / konv.</p>
+                    <div class="flex flex-col gap-1">
+                        <h3 class="text-2xl font-black text-slate-800" id="google-costperconv">-</h3>
+                        <span id="change-google-costperconv" class="change-badge w-fit mt-1"></span>
+                    </div>
+                </div>
+
+                <div onclick="openModal('google_convrate')" class="metric-card p-6 rounded-2xl group">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Konv. rate</p>
+                    <div class="flex flex-col gap-1">
+                        <h3 class="text-2xl font-black text-slate-800" id="google-convrate">-</h3>
+                        <span id="change-google-convrate" class="change-badge w-fit mt-1"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Konverteringer (Detaljer) Section -->
+        <div class="bg-slate-900 p-8 rounded-[2rem] shadow-xl mb-12 relative overflow-hidden">
+            <div class="relative z-10">
+                <div class="flex items-center gap-3 mb-8">
+                    <div class="w-10 h-10 bg-emerald-500 rounded-lg flex items-center justify-center text-white text-xl">
+                        <i class="fas fa-bullseye"></i>
+                    </div>
+                    <h2 class="text-white text-lg font-bold uppercase tracking-widest">Konverteringer</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div onclick="openModal('conv_directions')" class="bg-white/5 hover:bg-white/10 border border-white/10 p-6 rounded-2xl cursor-pointer transition-all group">
+                        <div class="w-10 h-10 bg-indigo-500 text-white rounded-xl flex items-center justify-center mb-4 shadow-lg shadow-indigo-500/20 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-directions"></i>
+                        </div>
+                        <p class="text-white/50 text-[10px] font-bold uppercase tracking-widest mb-1">Rutevejledninger</p>
+                        <div class="flex flex-col gap-1">
+                            <h4 class="text-3xl font-black text-white" id="stat-directions">0</h4>
+                            <span id="change-conv-directions" class="change-badge w-fit mt-1"></span>
+                        </div>
+                    </div>
+
+                    <div onclick="openModal('conv_tlf')" class="bg-white/5 hover:bg-white/10 border border-white/10 p-6 rounded-2xl cursor-pointer transition-all group">
+                        <div class="w-10 h-10 bg-emerald-500 text-white rounded-xl flex items-center justify-center mb-4 shadow-lg shadow-emerald-500/20 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-phone"></i>
+                        </div>
+                        <p class="text-white/50 text-[10px] font-bold uppercase tracking-widest mb-1">Telefonopkald</p>
+                        <div class="flex flex-col gap-1">
+                            <h4 class="text-3xl font-black text-white" id="stat-tlf">0</h4>
+                            <span id="change-conv-tlf" class="change-badge w-fit mt-1"></span>
+                        </div>
+                    </div>
+
+                    <div onclick="openModal('conv_mail')" class="bg-white/5 hover:bg-white/10 border border-white/10 p-6 rounded-2xl cursor-pointer transition-all group">
+                        <div class="w-10 h-10 bg-blue-500 text-white rounded-xl flex items-center justify-center mb-4 shadow-lg shadow-blue-500/20 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <p class="text-white/50 text-[10px] font-bold uppercase tracking-widest mb-1">E-mails</p>
+                        <div class="flex flex-col gap-1">
+                            <h4 class="text-3xl font-black text-white" id="stat-mail">0</h4>
+                            <span id="change-conv-mail" class="change-badge w-fit mt-1"></span>
+                        </div>
+                    </div>
+
+                    <div onclick="openModal('conv_form')" class="bg-white/5 hover:bg-white/10 border border-white/10 p-6 rounded-2xl cursor-pointer transition-all group">
+                        <div class="w-10 h-10 bg-amber-500 text-white rounded-xl flex items-center justify-center mb-4 shadow-lg shadow-amber-500/20 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-file-signature"></i>
+                        </div>
+                        <p class="text-white/50 text-[10px] font-bold uppercase tracking-widest mb-1">Formular indsendelser</p>
+                        <div class="flex flex-col gap-1">
+                            <h4 class="text-3xl font-black text-white" id="stat-form">0</h4>
+                            <span id="change-conv-form" class="change-badge w-fit mt-1"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="absolute -bottom-24 -right-24 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl"></div>
+        </div>
+
+        <footer class="text-center text-slate-400 text-[10px] font-medium tracking-widest uppercase pb-12">
+            &copy; 2026 NEH Biler Marketing Analysis • Data fra Google Ads
+        </footer>
+    </div>
+
+    <!-- Modal System -->
+    <div id="modalOverlay" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 modal-overlay hidden-modal" onclick="closeModal()">
+        <div class="bg-white rounded-[2.5rem] max-w-md w-full shadow-2xl modal-content p-10 relative" onclick="event.stopPropagation()">
+            <button onclick="closeModal()" class="absolute top-8 right-8 text-slate-300 hover:text-slate-600 transition-colors">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+            
+            <div id="modalIconBox" class="w-14 h-14 rounded-2xl flex items-center justify-center text-xl mb-6"></div>
+            <h2 id="modalTitle" class="text-2xl font-black text-slate-800 mb-1"></h2>
+            <p id="modalDesc" class="text-slate-500 text-xs mb-8 leading-relaxed"></p>
+            
+            <div class="grid grid-cols-3 gap-3 mb-6" id="modalHistoryGrid">
+                <div id="box-januar" class="rounded-2xl p-4 border text-center transition-colors">
+                    <span class="text-[9px] font-bold uppercase tracking-tighter">Januar</span>
+                    <p id="modalJanVal" class="text-lg font-black mt-1"></p>
+                </div>
+                <div id="box-februar" class="rounded-2xl p-4 border text-center transition-colors">
+                    <span class="text-[9px] font-bold uppercase tracking-tighter">Februar</span>
+                    <p id="modalFebVal" class="text-lg font-black mt-1"></p>
+                </div>
+                <div id="box-marts" class="rounded-2xl p-4 border text-center transition-colors">
+                    <span class="text-[9px] font-bold uppercase tracking-tighter">Marts</span>
+                    <p id="modalMarVal" class="text-lg font-black mt-1"></p>
+                </div>
+            </div>
+            
+            <div class="bg-slate-50 rounded-2xl p-4 flex justify-between items-center mb-8">
+                <span class="text-[10px] font-bold text-slate-400 uppercase">Udvikling (vs. forrige)</span>
+                <span id="modalMainChange" class="change-badge"></span>
+            </div>
+
+            <button onclick="closeModal()" class="w-full mt-2 bg-slate-900 text-white font-bold py-4 rounded-2xl hover:bg-slate-800 transition-all">
+                Luk oversigt
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let currentMonth = 'marts';
+        
+        const data = {
+            januar: {
+                periodLabel: "1. jan - 31. jan 2026",
+                google: { 
+                    cost: "1.485,27 kr.", 
+                    clicks: "323", 
+                    impressions: "7.907", 
+                    ctr: "4,08%", 
+                    cpc: "4,60 kr.", 
+                    conversions: "70", 
+                    costperconv: "21,22 kr.", 
+                    convrate: "20,59%" 
+                },
+                conversions_detail: {
+                    directions: "54",
+                    tlf: "12",
+                    mail: "3",
+                    form: "1"
+                }
+            },
+            februar: {
+                periodLabel: "1. feb - 28. feb 2026",
+                google: { 
+                    cost: "3.207,40 kr.", 
+                    clicks: "647", 
+                    impressions: "96.677", 
+                    ctr: "0,67%", 
+                    cpc: "4,96 kr.", 
+                    conversions: "54", 
+                    costperconv: "59,40 kr.", 
+                    convrate: "0,29%" 
+                },
+                conversions_detail: {
+                    directions: "48",
+                    tlf: "4",
+                    mail: "1",
+                    form: "1"
+                },
+                changes: {
+                    google_cost: { val: "+116,0%", pos: false },
+                    google_clicks: { val: "+100,3%", pos: true },
+                    google_impressions: { val: "+1.122,7%", pos: true },
+                    google_ctr: { val: "-83,6%", pos: false },
+                    google_cpc: { val: "+7,8%", pos: false },
+                    google_conversions: { val: "-22,9%", pos: false },
+                    google_costperconv: { val: "+179,9%", pos: false },
+                    google_convrate: { val: "-98,6%", pos: false },
+                    // Konvertering changes Feb vs Jan
+                    conv_directions: { val: "-11,1%", pos: false },
+                    conv_tlf: { val: "-66,7%", pos: false },
+                    conv_mail: { val: "-66,7%", pos: false },
+                    conv_form: { val: "0,0%", pos: true }
+                }
+            },
+            marts: {
+                periodLabel: "1. mar - 31. mar 2026",
+                google: { 
+                    cost: "3.276,80 kr.", 
+                    clicks: "536", 
+                    impressions: "40.805", 
+                    ctr: "1,31%", 
+                    cpc: "6,11 kr.", 
+                    conversions: "90", 
+                    costperconv: "36,41 kr.", 
+                    convrate: "2,72%" 
+                },
+                conversions_detail: {
+                    directions: "87",
+                    tlf: "2",
+                    mail: "0",
+                    form: "1"
+                },
+                changes: {
+                    google_cost: { val: "+2,2%", pos: false },
+                    google_clicks: { val: "-17,2%", pos: false },
+                    google_impressions: { val: "-57,8%", pos: false },
+                    google_ctr: { val: "+95,5%", pos: true },
+                    google_cpc: { val: "+23,2%", pos: false },
+                    google_conversions: { val: "+66,7%", pos: true },
+                    google_costperconv: { val: "-38,7%", pos: true },
+                    google_convrate: { val: "+837,9%", pos: true },
+                    // Konvertering changes Marts vs Feb
+                    conv_directions: { val: "+81,3%", pos: true },
+                    conv_tlf: { val: "-50,0%", pos: false },
+                    conv_mail: { val: "-100,0%", pos: false },
+                    conv_form: { val: "0,0%", pos: true }
+                }
+            }
+        };
+
+        const modalDefinitions = {
+            // Google Ads Metric Modals
+            google_cost: { title: 'Omkostninger', desc: 'Det samlede beløb brugt på Google Ads kampagnerne.', icon: 'fa-wallet', color: 'bg-slate-100 text-slate-600', key: 'cost' },
+            google_clicks: { title: 'Klik', desc: 'Antallet af klik på dine annoncer.', icon: 'fa-hand-pointer', color: 'bg-blue-100 text-[#4285F4]', key: 'clicks' },
+            google_impressions: { title: 'Eksponeringer', desc: 'Antal gange dine annoncer er blevet vist på Google.', icon: 'fa-eye', color: 'bg-slate-100 text-slate-600', key: 'impressions' },
+            google_ctr: { title: 'Klikrate (CTR)', desc: 'Procentdelen af personer der klikker på annoncen efter at have set den.', icon: 'fa-mouse-pointer', color: 'bg-slate-100 text-slate-600', key: 'ctr' },
+            google_cpc: { title: 'Gns. CPC', desc: 'Den gennemsnitlige pris du betaler for hvert klik.', icon: 'fa-tag', color: 'bg-slate-100 text-slate-600', key: 'cpc' },
+            google_conversions: { title: 'Konverteringer', desc: 'Antallet af gennemførte handlinger (f.eks. opkald eller formularer).', icon: 'fa-check-circle', color: 'bg-emerald-100 text-emerald-600', key: 'conversions' },
+            google_costperconv: { title: 'Pris / konv.', desc: 'Gennemsnitlig omkostning per konvertering.', icon: 'fa-file-invoice-dollar', color: 'bg-amber-100 text-amber-600', key: 'costperconv' },
+            google_convrate: { title: 'Konv. rate', desc: 'Procentdelen af klik, der fører til en konvertering.', icon: 'fa-chart-line', color: 'bg-slate-100 text-slate-600', key: 'convrate' },
+            
+            // Konverteringer Detail Modals
+            conv_directions: { title: 'Rutevejledninger', desc: 'Brugere, der har anmodet om rutevejledning (Local actions).', icon: 'fa-directions', color: 'bg-indigo-100 text-indigo-600', key: 'directions' },
+            conv_tlf: { title: 'Telefonopkald', desc: 'Brugere der har ringet direkte fra annoncen eller din virksomhedsprofil.', icon: 'fa-phone', color: 'bg-emerald-100 text-emerald-600', key: 'tlf' },
+            conv_mail: { title: 'E-mails', desc: 'Brugere der har sendt en e-mail via annoncen eller hjemmesiden.', icon: 'fa-envelope', color: 'bg-blue-100 text-blue-600', key: 'mail' },
+            conv_form: { title: 'Formular indsendelser', desc: 'Brugere der har udfyldt en kontaktformular.', icon: 'fa-file-signature', color: 'bg-amber-100 text-amber-600', key: 'form' }
+        };
+
+        function switchMonth(month) {
+            currentMonth = month;
+            const m = data[month];
+            
+            // Header update
+            document.getElementById('header-period').innerText = m.periodLabel;
+
+            // Google Ads update
+            document.getElementById('google-cost').innerText = m.google.cost;
+            document.getElementById('google-clicks').innerText = m.google.clicks;
+            document.getElementById('google-impressions').innerText = m.google.impressions;
+            document.getElementById('google-ctr').innerText = m.google.ctr;
+            document.getElementById('google-cpc').innerText = m.google.cpc;
+            document.getElementById('google-conversions').innerText = m.google.conversions;
+            document.getElementById('google-costperconv').innerText = m.google.costperconv;
+            document.getElementById('google-convrate').innerText = m.google.convrate;
+
+            // Konverteringer update
+            document.getElementById('stat-directions').innerText = m.conversions_detail.directions;
+            document.getElementById('stat-tlf').innerText = m.conversions_detail.tlf;
+            document.getElementById('stat-mail').innerText = m.conversions_detail.mail;
+            document.getElementById('stat-form').innerText = m.conversions_detail.form;
+
+            // Badges update
+            const badges = [
+                'google_cost', 'google_clicks', 'google_impressions', 'google_ctr', 'google_cpc', 'google_conversions', 'google_costperconv', 'google_convrate',
+                'conv_directions', 'conv_tlf', 'conv_mail', 'conv_form'
+            ];
+            
+            badges.forEach(id => {
+                const badgeEl = document.getElementById(`change-${id.replace('_', '-')}`);
+                if (m.changes && m.changes[id]) {
+                    badgeEl.style.display = 'inline-flex';
+                    badgeEl.className = `change-badge mt-1 ${m.changes[id].pos ? 'bg-emerald-500/10 text-emerald-500' : 'bg-rose-500/10 text-rose-500'}`;
+                    badgeEl.innerHTML = `<i class="fas fa-arrow-${m.changes[id].val.startsWith('+') ? 'up' : 'down'} mr-1"></i> ${m.changes[id].val}`;
+                } else {
+                    badgeEl.style.display = 'none';
+                }
+            });
+
+            // Button active state
+            document.getElementById('tab-januar').classList.toggle('tab-active', month === 'januar');
+            document.getElementById('tab-februar').classList.toggle('tab-active', month === 'februar');
+            document.getElementById('tab-marts').classList.toggle('tab-active', month === 'marts');
+        }
+
+        function openModal(type) {
+            const m = data[currentMonth];
+            let prevMonthData = null;
+            if (currentMonth === 'marts') prevMonthData = data['februar'];
+            else if (currentMonth === 'februar') prevMonthData = data['januar'];
+
+            const def = modalDefinitions[type];
+            
+            document.getElementById('modalTitle').innerText = def.title;
+            document.getElementById('modalDesc').innerText = def.desc;
+            document.getElementById('modalIconBox').className = `w-14 h-14 rounded-2xl flex items-center justify-center text-xl mb-6 ${def.color}`;
+            document.getElementById('modalIconBox').innerHTML = `<i class="fas ${def.icon}"></i>`;
+            
+            // Definer data kilde (Google Ads vs Konverteringer)
+            const valSource = type.startsWith('google_') ? 'google' : 'conversions_detail';
+
+            // Indsæt data for alle 3 måneder
+            document.getElementById('modalJanVal').innerText = data['januar'][valSource][def.key];
+            document.getElementById('modalFebVal').innerText = data['februar'][valSource][def.key];
+            document.getElementById('modalMarVal').innerText = data['marts'][valSource][def.key];
+
+            // Fremhæv den valgte måned
+            const months = ['januar', 'februar', 'marts'];
+            months.forEach(month => {
+                const box = document.getElementById(`box-${month}`);
+                const title = box.querySelector('span');
+                const val = box.querySelector('p');
+                
+                if (month === currentMonth) {
+                    box.className = 'rounded-2xl p-4 border text-center transition-colors bg-blue-50 border-blue-200';
+                    title.className = 'text-[9px] font-bold uppercase tracking-tighter text-[#4285F4]';
+                    val.className = 'text-lg font-black mt-1 text-[#4285F4]';
+                } else {
+                    box.className = 'rounded-2xl p-4 border text-center transition-colors bg-slate-50 border-slate-100';
+                    title.className = 'text-[9px] font-bold uppercase tracking-tighter text-slate-400';
+                    val.className = 'text-[15px] sm:text-lg font-black mt-1 text-slate-800';
+                }
+            });
+
+            const change = m.changes ? m.changes[type] : null;
+            const badge = document.getElementById('modalMainChange');
+            if (change) {
+                badge.style.display = 'inline-flex';
+                badge.className = `change-badge ${change.pos ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`;
+                badge.innerHTML = `<i class="fas fa-arrow-${change.val.startsWith('+') ? 'up' : 'down'} mr-1"></i> ${change.val} vs sidst`;
+            } else { 
+                badge.style.display = 'none'; 
+            }
+
+            document.getElementById('modalOverlay').classList.remove('hidden-modal');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.add('hidden-modal');
+            document.body.style.overflow = 'auto';
+        }
+
+        window.onload = () => switchMonth('marts');
+    </script>
+</body>
+</html>
