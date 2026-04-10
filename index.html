@@ -21,6 +21,10 @@
             box-shadow: 0 12px 20px -5px rgba(0, 0, 0, 0.05);
             border-color: #4285F4; /* Google Blue */
         }
+
+        .meta-card:hover {
+            border-color: #0668E1 !important; /* Meta Blue */
+        }
         
         .tab-button { border-bottom: 3px solid transparent; transition: all 0.3s ease; position: relative; }
         .tab-active {
@@ -215,8 +219,52 @@
             <div class="absolute -bottom-24 -right-24 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl"></div>
         </div>
 
+        <!-- Meta Ads Section -->
+        <div class="mb-12">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 bg-[#0668E1] rounded-lg flex items-center justify-center text-white text-xl">
+                    <i class="fab fa-facebook-f"></i>
+                </div>
+                <h2 class="text-lg font-bold text-slate-800 uppercase tracking-widest">Meta Ads Performance</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div onclick="openModal('meta_spend')" class="metric-card meta-card p-6 rounded-2xl group border-l-4 border-l-[#0668E1]">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Brugt beløb</p>
+                    <div class="flex flex-col gap-1">
+                        <h3 class="text-2xl font-black text-slate-800" id="meta-spend">-</h3>
+                        <span id="change-meta-spend" class="change-badge w-fit mt-1"></span>
+                    </div>
+                </div>
+                
+                <div onclick="openModal('meta_clicks')" class="metric-card meta-card p-6 rounded-2xl group">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Klik</p>
+                    <div class="flex flex-col gap-1">
+                        <h3 class="text-2xl font-black text-slate-800" id="meta-clicks">-</h3>
+                        <span id="change-meta-clicks" class="change-badge w-fit mt-1"></span>
+                    </div>
+                </div>
+                
+                <div onclick="openModal('meta_impressions')" class="metric-card meta-card p-6 rounded-2xl group">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Eksponeringer</p>
+                    <div class="flex flex-col gap-1">
+                        <h3 class="text-2xl font-black text-slate-800" id="meta-impressions">-</h3>
+                        <span id="change-meta-impressions" class="change-badge w-fit mt-1"></span>
+                    </div>
+                </div>
+                
+                <div onclick="openModal('meta_cpc')" class="metric-card meta-card p-6 rounded-2xl group">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Gns. CPC</p>
+                    <div class="flex flex-col gap-1">
+                        <h3 class="text-2xl font-black text-slate-800" id="meta-cpc">-</h3>
+                        <span id="change-meta-cpc" class="change-badge w-fit mt-1"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <footer class="text-center text-slate-400 text-[10px] font-medium tracking-widest uppercase pb-12">
-            &copy; 2026 Ducator Marketing Analysis • Data fra Google Ads
+            &copy; 2026 Ducator Marketing Analysis • Data fra Google Ads & Meta
         </footer>
     </div>
 
@@ -273,6 +321,12 @@
                     costperconv: "21,22 kr.", 
                     convrate: "20,59%" 
                 },
+                meta: {
+                    spend: "978,77 kr.",
+                    clicks: "355",
+                    impressions: "118.752",
+                    cpc: "2,76 kr."
+                },
                 conversions_detail: {
                     directions: "54",
                     tlf: "12",
@@ -292,6 +346,12 @@
                     costperconv: "59,40 kr.", 
                     convrate: "0,29%" 
                 },
+                meta: {
+                    spend: "1.395,00 kr.",
+                    clicks: "717",
+                    impressions: "136.245",
+                    cpc: "1,95 kr."
+                },
                 conversions_detail: {
                     directions: "48",
                     tlf: "4",
@@ -307,11 +367,18 @@
                     google_conversions: { val: "-22,9%", pos: false },
                     google_costperconv: { val: "+179,9%", pos: false },
                     google_convrate: { val: "-98,6%", pos: false },
+                    
                     // Konvertering changes Feb vs Jan
                     conv_directions: { val: "-11,1%", pos: false },
                     conv_tlf: { val: "-66,7%", pos: false },
                     conv_mail: { val: "-66,7%", pos: false },
-                    conv_form: { val: "0,0%", pos: true }
+                    conv_form: { val: "0,0%", pos: true },
+
+                    // Meta changes Feb vs Jan
+                    meta_spend: { val: "+42,5%", pos: false },
+                    meta_clicks: { val: "+102,0%", pos: true },
+                    meta_impressions: { val: "+14,7%", pos: true },
+                    meta_cpc: { val: "-29,3%", pos: true }
                 }
             },
             marts: {
@@ -325,6 +392,12 @@
                     conversions: "90", 
                     costperconv: "36,41 kr.", 
                     convrate: "2,72%" 
+                },
+                meta: {
+                    spend: "1.559,88 kr.",
+                    clicks: "736",
+                    impressions: "154.730",
+                    cpc: "2,12 kr."
                 },
                 conversions_detail: {
                     directions: "87",
@@ -341,11 +414,18 @@
                     google_conversions: { val: "+66,7%", pos: true },
                     google_costperconv: { val: "-38,7%", pos: true },
                     google_convrate: { val: "+837,9%", pos: true },
+                    
                     // Konvertering changes Marts vs Feb
                     conv_directions: { val: "+81,3%", pos: true },
                     conv_tlf: { val: "-50,0%", pos: false },
                     conv_mail: { val: "-100,0%", pos: false },
-                    conv_form: { val: "0,0%", pos: true }
+                    conv_form: { val: "0,0%", pos: true },
+
+                    // Meta changes Marts vs Feb
+                    meta_spend: { val: "+11,8%", pos: false },
+                    meta_clicks: { val: "+2,6%", pos: true },
+                    meta_impressions: { val: "+13,6%", pos: true },
+                    meta_cpc: { val: "+8,7%", pos: false }
                 }
             }
         };
@@ -365,7 +445,13 @@
             conv_directions: { title: 'Rutevejledninger', desc: 'Brugere, der har anmodet om rutevejledning (Local actions).', icon: 'fa-directions', color: 'bg-indigo-100 text-indigo-600', key: 'directions' },
             conv_tlf: { title: 'Telefonopkald', desc: 'Brugere der har ringet direkte fra annoncen eller din virksomhedsprofil.', icon: 'fa-phone', color: 'bg-emerald-100 text-emerald-600', key: 'tlf' },
             conv_mail: { title: 'E-mails', desc: 'Brugere der har sendt en e-mail via annoncen eller hjemmesiden.', icon: 'fa-envelope', color: 'bg-blue-100 text-blue-600', key: 'mail' },
-            conv_form: { title: 'Formular indsendelser', desc: 'Brugere der har udfyldt en kontaktformular.', icon: 'fa-file-signature', color: 'bg-amber-100 text-amber-600', key: 'form' }
+            conv_form: { title: 'Formular indsendelser', desc: 'Brugere der har udfyldt en kontaktformular.', icon: 'fa-file-signature', color: 'bg-amber-100 text-amber-600', key: 'form' },
+
+            // Meta Ads Metric Modals
+            meta_spend: { title: 'Brugt beløb (Meta)', desc: 'Det samlede beløb brugt på Meta Ads platformen.', icon: 'fa-wallet', color: 'bg-slate-100 text-slate-600', key: 'spend' },
+            meta_clicks: { title: 'Klik (Meta)', desc: 'Antallet af klik på dine Meta annoncer.', icon: 'fa-hand-pointer', color: 'bg-blue-100 text-[#0668E1]', key: 'clicks' },
+            meta_impressions: { title: 'Eksponeringer (Meta)', desc: 'Antal gange dine Meta annoncer er blevet vist.', icon: 'fa-eye', color: 'bg-slate-100 text-slate-600', key: 'impressions' },
+            meta_cpc: { title: 'Gns. CPC (Meta)', desc: 'Den gennemsnitlige pris du betaler for hvert klik på Meta.', icon: 'fa-tag', color: 'bg-slate-100 text-slate-600', key: 'cpc' }
         };
 
         function switchMonth(month) {
@@ -391,10 +477,17 @@
             document.getElementById('stat-mail').innerText = m.conversions_detail.mail;
             document.getElementById('stat-form').innerText = m.conversions_detail.form;
 
+            // Meta Ads update
+            document.getElementById('meta-spend').innerText = m.meta.spend;
+            document.getElementById('meta-clicks').innerText = m.meta.clicks;
+            document.getElementById('meta-impressions').innerText = m.meta.impressions;
+            document.getElementById('meta-cpc').innerText = m.meta.cpc;
+
             // Badges update
             const badges = [
                 'google_cost', 'google_clicks', 'google_impressions', 'google_ctr', 'google_cpc', 'google_conversions', 'google_costperconv', 'google_convrate',
-                'conv_directions', 'conv_tlf', 'conv_mail', 'conv_form'
+                'conv_directions', 'conv_tlf', 'conv_mail', 'conv_form',
+                'meta_spend', 'meta_clicks', 'meta_impressions', 'meta_cpc'
             ];
             
             badges.forEach(id => {
@@ -427,8 +520,15 @@
             document.getElementById('modalIconBox').className = `w-14 h-14 rounded-2xl flex items-center justify-center text-xl mb-6 ${def.color}`;
             document.getElementById('modalIconBox').innerHTML = `<i class="fas ${def.icon}"></i>`;
             
-            // Definer data kilde (Google Ads vs Konverteringer)
-            const valSource = type.startsWith('google_') ? 'google' : 'conversions_detail';
+            // Definer data kilde (Google Ads vs Konverteringer vs Meta Ads)
+            let valSource;
+            if (type.startsWith('google_')) {
+                valSource = 'google';
+            } else if (type.startsWith('meta_')) {
+                valSource = 'meta';
+            } else {
+                valSource = 'conversions_detail';
+            }
 
             // Indsæt data for alle 3 måneder
             document.getElementById('modalJanVal').innerText = data['januar'][valSource][def.key];
@@ -442,10 +542,14 @@
                 const title = box.querySelector('span');
                 const val = box.querySelector('p');
                 
+                // Vælg farvetema baseret på om det er Meta eller ej
+                const isMeta = type.startsWith('meta_');
+                const highlightColorText = isMeta ? 'text-[#0668E1]' : 'text-[#4285F4]';
+                
                 if (month === currentMonth) {
-                    box.className = 'rounded-2xl p-4 border text-center transition-colors bg-blue-50 border-blue-200';
-                    title.className = 'text-[9px] font-bold uppercase tracking-tighter text-[#4285F4]';
-                    val.className = 'text-lg font-black mt-1 text-[#4285F4]';
+                    box.className = `rounded-2xl p-4 border text-center transition-colors ${isMeta ? 'bg-blue-50 border-blue-200' : 'bg-blue-50 border-blue-200'}`;
+                    title.className = `text-[9px] font-bold uppercase tracking-tighter ${highlightColorText}`;
+                    val.className = `text-lg font-black mt-1 ${highlightColorText}`;
                 } else {
                     box.className = 'rounded-2xl p-4 border text-center transition-colors bg-slate-50 border-slate-100';
                     title.className = 'text-[9px] font-bold uppercase tracking-tighter text-slate-400';
